@@ -1,0 +1,186 @@
+{
+  "info": {
+    "_postman_id": "d0db4bd2-1c70-4ed8-bd30-132f5f6c6d18",
+    "name": "IDM Students API",
+    "description": "Collection para probar el CRUD reactivo de alumnos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"estado\": \"ACTIVO\",\n  \"edad\": 20\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List students by estado=ACTIVO",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos?estado=ACTIVO",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "ACTIVO"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List students by estado=INACTIVO",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos?estado=INACTIVO",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "INACTIVO"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get student by id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos",
+            "{{studentId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update student by id",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"estado\": \"INACTIVO\",\n  \"edad\": 21\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos",
+            "{{studentId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete student by id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alumnos/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "alumnos",
+            "{{studentId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "studentId",
+      "value": "reemplazar-con-id-real"
+    }
+  ]
+}

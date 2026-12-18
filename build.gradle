@@ -1,0 +1,151 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
+    id 'checkstyle'
+}
+
+group = 'org.challenge.idm'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+configurations {
+    all {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+        exclude group: 'ch.qos.logback', module: 'logback-classic'
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Security WebFlux
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+
+    // Spring WebFlux
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // Log4j2
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+
+    // Validation
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // SpringDoc OpenAPI para WebFlux
+    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.6'
+
+    // R2DBC + H2 (perfil local — BD en memoria reactiva)
+    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+    runtimeOnly 'io.r2dbc:r2dbc-h2'
+    runtimeOnly 'com.h2database:h2'
+
+    // Redis reactivo
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
+
+    // MapStruct
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+
+    // AOP
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // Test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'io.projectreactor:reactor-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport  // genera reporte JaCoCo automáticamente al terminar los tests
+}
+
+// ===== JACOCO =====
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required  = true   // para integraciones CI/CD
+        html.required = true   // reporte visual en build/reports/jacoco/test/html/index.html
+        csv.required  = false
+    }
+    // Excluir clases que no necesitan cobertura
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                    '**/IdmApplication.class',   // main class
+                    '**/config/**',                      // configuraciones Spring
+                    '**/model/**',                       // records de dominio e infra
+                    '**/exception/**',                   // excepciones simples
+                    '**/dto/**',                         // DTOs (records sin lógica)
+                    '**/mapper/**',                      // mappers (lógica de transformación simple)
+                    '**/entity/**'                       // entidades R2DBC (sin lógica de negocio)
+            ])
+        }))
+    }
+}
+
+jacocoTestCoverageVerification {
+    dependsOn jacocoTestReport
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.70  // mínimo 70% de cobertura global
+            }
+        }
+        rule {
+            element = 'CLASS'
+            excludes = [
+                    'org.challenge.idm.IdmApplication',
+                    'org.challenge.idm.infrastructure.config.*',
+                    'org.challenge.idm.*.model.*',
+                    'org.challenge.idm.*.exception.*',
+                    'org.challenge.idm.*.dto.*',
+                    'org.challenge.idm.*.mapper.*',
+                    'org.challenge.idm.*.entity.*'
+            ]
+            limit {
+                counter = 'LINE'
+                value   = 'COVEREDRATIO'
+                minimum = 0.70
+            }
+        }
+    }
+}
+
+// ===== CHECKSTYLE =====
+checkstyle {
+    toolVersion    = '10.21.4'
+    configFile     = file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true   // reporta warnings sin romper el build
+    showViolations = true
+}
+
+checkstyleMain {
+    source = fileTree('src/main/java')
+}
+
+checkstyleTest {
+    enabled = false  // no analizar tests con Checkstyle
+}
